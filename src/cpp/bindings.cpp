@@ -9,7 +9,7 @@
 #include "mayer/pair_potential.h"
 #include "mayer/hard_sphere.h"
 #include "mayer/lennard_jones.h"
-#include "mcmc/metropolis_hasting.h"
+#include "mcmc/metropolis_hastings.h"
 
 namespace nb = nanobind;
 using namespace nb::literals;

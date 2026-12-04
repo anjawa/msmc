@@ -1,5 +1,5 @@
-#ifndef MSMC_METROPOLIS_HASTING_H
-#define MSMC_METROPOLIS_HASTING_H
+#ifndef MSMC_METROPOLIS_HASTINGS_H
+#define MSMC_METROPOLIS_HASTINGS_H
 
 #include "../mayer/pair_potential.h"
 #include <cstdint>
