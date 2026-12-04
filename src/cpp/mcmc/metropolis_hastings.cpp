@@ -1,6 +1,7 @@
-#include "metropolis_hasting.h"
+#include "metropolis_hastings.h"
 
 #include <cmath>
+#include <cstdint>
 #include <random>
 #include <vector>
 #include <algorithm>
@@ -95,10 +96,11 @@ struct ChainAverages {
 // (Benjamin, Schultz & Kofke 2007).
 // Runs both chains for n_steps and returns the four sample means:
 // <g_t/pi_T>, <g_OS/pi_T> (chain T) and <g_r/pi_R>, <g_OS/pi_R> (chain R).
-ChainAverages run_chains(OverlapChain& chain_t, OverlapChain& chain_r, int n_steps, double alpha) {
+ChainAverages run_chains(OverlapChain& chain_t, OverlapChain& chain_r, std::int64_t n_steps,
+                         double alpha) {
     double sum_sign_t = 0.0, sum_over_t = 0.0;
     double sum_sign_r = 0.0, sum_over_r = 0.0;
-    for (int n = 0; n < n_steps; n++) {
+    for (std::int64_t n = 0; n < n_steps; n++) {
         chain_t.step();
         double abs_t = std::abs(chain_t.gamma_own());
         double abs_r = std::abs(chain_t.gamma_other());
@@ -121,82 +123,23 @@ ChainAverages run_chains(OverlapChain& chain_t, OverlapChain& chain_r, int n_ste
 Model::Model(std::shared_ptr<PairPotential> potential, std::map<int, double> virial)
     : potential(potential), virial(virial) {}
 
-MetropolisHasting::MetropolisHasting(Model target_model, Model ref_model)
+MetropolisHastings::MetropolisHastings(Model target_model, Model ref_model)
     : target_model_(target_model), ref_model_(ref_model) {}
 
 
-double MetropolisHasting::sample_virial(int virial_no, int num_samples, int warmup, double proposal_sigma, int seed) {
-
-    int n_particles = virial_no - 1;
-
-    std::mt19937 rng(seed); // seed
-    std::normal_distribution<double> normal(0.0, proposal_sigma);
-    std::uniform_real_distribution<double> uniform(0.0, 1.0);
-
-    std::vector<double> positions(num_samples * n_particles * 3, 0.0);
-    std::vector<double> gamma(num_samples, 0.0);
-    std::vector<double> gamma_0(num_samples, 0.0);
-
-    double* pos = positions.data();
-    for (int i = 0; i < n_particles * 3; i++) {
-        pos[i] = normal(rng);
-    }
-    gamma[0] = target_model_.potential->compute_integrand(pos, virial_no);
-    gamma_0[0] = ref_model_.potential->compute_integrand(pos, virial_no);
-
-    for (int n=1; n<num_samples; n++) {
-        double* pos_old = positions.data() + (n-1) * n_particles * 3;
-        double* pos_new = positions.data() + n * n_particles * 3;
-
-        for (int i = 0; i < n_particles * 3; i++) {
-            pos_new[i] = pos_old[i] + normal(rng);
-        }
-
-        double pdf_old = std::abs(target_model_.potential->compute_integrand(pos_old, virial_no));
-        double pdf_new = std::abs(target_model_.potential->compute_integrand(pos_new, virial_no));
-
-        double accept_prob = (pdf_old == 0.0) ? 1.0 : std::min(1.0, pdf_new / pdf_old);
-
-        double uniform_randn = uniform(rng);
-
-        if (uniform_randn < accept_prob) {
-            gamma[n] = target_model_.potential->compute_integrand(pos_new, virial_no);
-            gamma_0[n] = ref_model_.potential->compute_integrand(pos_new, virial_no);
-        }
-        else {
-            std::copy(pos_old, pos_old + n_particles * 3, pos_new);
-            gamma[n] = gamma[n - 1];
-            gamma_0[n] = gamma_0[n - 1];
-        }
-    }
-
-    double sum_ratio = 0.0;
-    double sum_ratio_0 = 0.0;
-
-    for (int i = warmup; i < num_samples; i++) {
-        double pi = std::abs(gamma[i]);
-        if (pi > 0.0) {
-            sum_ratio += gamma[i] / pi;
-            sum_ratio_0 += gamma_0[i] / pi;
-        }
-    }
-
-    target_model_.virial[virial_no] = ref_model_.virial.at(virial_no) * sum_ratio / sum_ratio_0;
-    return target_model_.virial.at(virial_no);
-}
-
-std::vector<std::vector<double>> MetropolisHasting::sample_virial_overlap(int virial_no, int num_samples,
-                                                                          int warmup, int seed) {
+std::vector<std::vector<double>> MetropolisHastings::sample_virial(int virial_no,
+                                                                   std::int64_t num_samples,
+                                                                   std::int64_t warmup, int seed) {
 
     // Aim for approx. 100 tuning windows during warmup (min 50, max 200 proposals per window).
-    int tune_interval = std::clamp(warmup / 100, 50, 200);
+    int tune_interval = static_cast<int>(std::clamp<std::int64_t>(warmup / 100, 50, 200));
 
     OverlapChain chain_t(target_model_.potential.get(), ref_model_.potential.get(), virial_no, seed,
                          tune_interval);
     OverlapChain chain_r(ref_model_.potential.get(), target_model_.potential.get(), virial_no, seed + 1,
                          tune_interval);
 
-    for (int n = 0; n < warmup; n++) {
+    for (std::int64_t n = 0; n < warmup; n++) {
         chain_t.step(true);
         chain_r.step(true);
     }
@@ -205,7 +148,7 @@ std::vector<std::vector<double>> MetropolisHasting::sample_virial_overlap(int vi
     // (Benjamin, Schultz & Kofke 2007): alpha = <g_OS/pi_R> / <g_OS/pi_T>.
     // alpha only needs to be roughly right, so the pre-runs are capped.
     double alpha = 1.0;
-    int n_pre = std::max(1, std::min(num_samples / 20, 50000));
+    std::int64_t n_pre = std::max<std::int64_t>(1, std::min<std::int64_t>(num_samples / 20, 50000));
     for (int it = 0; it < 2; it++) {
         ChainAverages avg = run_chains(chain_t, chain_r, n_pre, alpha);
         double alpha_new = avg.over_r / avg.over_t;
@@ -215,11 +158,11 @@ std::vector<std::vector<double>> MetropolisHasting::sample_virial_overlap(int vi
     }
 
     // batch means of the four averages
-    int batch_len = std::max(1, num_samples / 10000);
-    int n_batches = num_samples / batch_len;
+    std::int64_t batch_len = std::max<std::int64_t>(1, num_samples / 10000);
+    std::int64_t n_batches = num_samples / batch_len;
     std::vector<double> batch_sign_t(n_batches), batch_over_t(n_batches);
     std::vector<double> batch_sign_r(n_batches), batch_over_r(n_batches);
-    for (int b = 0; b < n_batches; b++) {
+    for (std::int64_t b = 0; b < n_batches; b++) {
         ChainAverages avg = run_chains(chain_t, chain_r, batch_len, alpha);
         batch_sign_t[b] = avg.sign_t;
         batch_over_t[b] = avg.over_t;

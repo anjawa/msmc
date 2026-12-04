@@ -15,6 +15,6 @@ nanobind_add_module(
   src/cpp/mayer/pair_potential.cpp
   src/cpp/mayer/hard_sphere.cpp
   src/cpp/mayer/lennard_jones.cpp
-  src/cpp/mcmc/metropolis_hasting.cpp)
+  src/cpp/mcmc/metropolis_hastings.cpp)
 target_include_directories(_core PRIVATE src/cpp)
 install(TARGETS _core LIBRARY DESTINATION msmc)
