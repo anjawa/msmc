@@ -95,6 +95,8 @@ class MetropolisHasting(_core.MetropolisHasting):
         The standard error accounts for autocorrelation (as in Stan's ESS
         diagnostic).
 
+        The call releases the GIL, so several calls can run in parallel threads.
+
         Parameters
         ----------
         virial_no : int, optional
