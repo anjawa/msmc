@@ -35,6 +35,30 @@ def standard_error(x):
     return np.sqrt(c[0] * tau / m)
 
 
+def overlap_estimate(sign_t, over_t, sign_r, over_r):
+    """
+    Ratio (s_t / o_t) (o_r / s_r) of the cluster integrals and its standard
+    error, from the batch means of the target chain (sign_t, over_t) and of
+    the reference chain (sign_r, over_r).
+
+    The error is linearized in absolute form, so it stays finite if the mean
+    sign s_t is zero. The chains are independent, so their variances add.
+    """
+    s_t, o_t = sign_t.mean(), over_t.mean()
+    s_r, o_r = sign_r.mean(), over_r.mean()
+    ratio = (s_t / o_t) * (o_r / s_r)
+
+    # d ratio = scale ds_t - ratio do_t/o_t + ratio (do_r/o_r - ds_r/s_r)
+    scale = o_r / (o_t * s_r)
+    influence_t = scale * sign_t - ratio * over_t / o_t
+    influence_r = ratio * (over_r / o_r - sign_r / s_r)
+    error_t = standard_error(influence_t)
+    error_r = standard_error(influence_r)
+    error = np.sqrt(error_t**2 + error_r**2)
+
+    return ratio, error
+
+
 class MetropolisHastings(_core.MetropolisHastings):
     """
     Mayer Sampling Monte Carlo (Singh & Kofke, 2004).
@@ -91,24 +115,7 @@ class MetropolisHastings(_core.MetropolisHastings):
         sign_r = np.asarray(sign_r)
         over_r = np.asarray(over_r)
 
-        ratio = (sign_t.mean() / over_t.mean()) * (over_r.mean() / sign_r.mean())
-        value = self._ref_model.virial[virial_no] * ratio
+        ratio, ratio_error = overlap_estimate(sign_t, over_t, sign_r, over_r)
+        b_ref = self._ref_model.virial[virial_no]
 
-        # Error via linearization of the ratio f = s_t o_r / (o_t s_r)
-        # we use: df/f = ds_t/s_t - do_t/o_t + do_r/o_r - ds_r/s_r
-        influence = (
-            sign_t / sign_t.mean()
-            - over_t / over_t.mean()
-            + over_r / over_r.mean()
-            - sign_r / sign_r.mean()
-        )
-        error = abs(value) * standard_error(influence)
-
-        return value, error
-
-    @staticmethod
-    def compute_mc_stats(x):
-        """Compute mean and standard error of the mean."""
-        mean = np.mean(x)
-        sem = np.std(x, ddof=1) / np.sqrt(len(x))
-        return [mean, sem]
+        return b_ref * ratio, abs(b_ref) * ratio_error
