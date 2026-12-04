@@ -1,4 +1,4 @@
-"""Validate LJ virial coefficients (T* = 1) against Barker, Leonard & Pompe (1966)."""
+"""Validate LJ virial coefficients (T* = 1) against literature values."""
 
 import numpy as np
 import pytest
@@ -16,11 +16,13 @@ B_REF = {
     4: 0.28695 * B**3,
 }
 
-# Barker, Leonard & Pompe, J. Chem. Phys. 44, 4206 (1966), T* = 1
+# T* = 1. B2 and B3: Barker, Leonard & Pompe, J. Chem. Phys. 44, 4206 (1966).
+# B4: Dyer, Perkyns & Pettitt, Theor. Chem. Acc. 105, 244 (2001);
+# the value of Barker et al. is -0.2769.
 LITERATURE = {
     2: -2.5381 * B,
     3: 0.4297 * B**2,
-    4: -0.2769 * B**3,
+    4: -0.26810 * B**3,
 }
 
 

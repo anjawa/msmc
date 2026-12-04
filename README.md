@@ -32,13 +32,16 @@ The results were compared with data from:
 > J. A. Barker, P. J. Leonard, and A. Pompe, J. Chem. Phys. 44, 4206 (1966)
 > (as cited in Singh and Kofke)
 
+The value of $B_4$ is taken from:
+> K. M. Dyer, J. S. Perkyns, and B. M. Pettitt, "A reexamination of virial coefficients of the Lennard-Jones fluid," Theor. Chem. Acc. 105, 244–251 (2001).
+
 Overlap sampling, $T^* = 1$, seed 42 (1e6 samples for B2/B3, 1e7 for B4; output of `scripts/msmc_example.py`):
 
 | Virial coefficient | Literature | Implementation |
 |:---|---:|---:|
 | $B_2 / b$ | -2.5381 | -2.516 ± 0.023 |
 | $B_3 / b^2$ | 0.4297 | 0.421 ± 0.024 |
-| $B_4 / b^3$ | -0.2769 | -0.207 ± 0.092 |
+| $B_4 / b^3$ | -0.2681 | -0.207 ± 0.092 |
 
 ## Getting started
 
