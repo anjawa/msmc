@@ -45,7 +45,7 @@ def msmc():
 )
 def test_overlap_sampling_vs_literature(msmc, virial_no, num_samples, seeds):
     results = [
-        msmc.sample_virial_overlap(
+        msmc.sample_virial(
             virial_no=virial_no, num_samples=num_samples, warmup=20000, seed=seed
         )
         for seed in seeds

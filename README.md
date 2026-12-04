@@ -10,7 +10,7 @@ This implementation is based on the Mayer sampling method introduced by Singh an
 
 > J. K. Singh and D. A. Kofke, "Mayer Sampling: Calculation of Cluster Integrals using Free-Energy Perturbation Methods," Phys. Rev. Lett. 92, 220601 (2004).
 
-The recommended estimator uses overlap sampling, for details see:
+The estimator uses overlap sampling, for details see:
 
 > K. M. Benjamin, A. J. Schultz, and D. A. Kofke, "Higher-Order Virial Coefficients of Water Models," J. Phys. Chem. B 111, 11463 (2007).
 
@@ -23,9 +23,7 @@ Compared to the original method, this implementation:
 - Perturbs all particles simultaneously per MC step, rather than a random subset.
 - Uses the full cluster sum (rather than just the ring cluster) as the hard-sphere reference integrand, with known HS virial coefficients from Ree & Hoover as normalization.
 
-Two estimators are available:
-- `sample_virial_overlap` (recommended): overlap sampling (Benjamin, Schultz & Kofke, 2007). Step size is tuned during warmup.
-- `sample_virial`: direct sampling of the target integrand (Singh & Kofke), fixed step size.
+The estimator is `sample_virial`: overlap sampling (Benjamin, Schultz & Kofke, 2007). The step size is tuned during warmup.
 
 ## Results vs Literature
 The results were compared with data from:

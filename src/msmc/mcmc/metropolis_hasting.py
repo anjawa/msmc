@@ -54,38 +54,7 @@ class MetropolisHasting(_core.MetropolisHasting):
         super().__init__(target_model=target_model, ref_model=ref_model)
         self._ref_model = ref_model
 
-    def sample_virial(
-        self, virial_no=2, num_samples=10000, warmup=200, proposal_sigma=0.7, seed=42
-    ):
-        """
-        Direct sampling MSMC (Singh & Kofke, 2004).
-
-        Parameters
-        ----------
-        virial_no : int, optional
-            Virial coefficient number (default 2).
-        num_samples : int, optional
-            Number of MCMC samples (default 10000).
-        warmup : int, optional
-            Burn-in samples to discard (default 200).
-        proposal_sigma : float, optional
-            Std of Gaussian proposal distribution. Tune so that
-            acceptance rate is ~50% (Singh & Kofke, 2004).
-        seed : int, optional
-            Random seed for reproducibility.
-
-        Returns
-        -------
-        float
-            Estimated virial coefficient.
-        """
-        return super().sample_virial(
-            virial_no, num_samples, warmup, proposal_sigma, seed
-        )
-
-    def sample_virial_overlap(
-        self, virial_no=2, num_samples=100000, warmup=20000, seed=42
-    ):
+    def sample_virial(self, virial_no=2, num_samples=100000, warmup=20000, seed=42):
         """
         Overlap sampling MSMC (Benjamin, Schultz & Kofke, 2007).
 
@@ -114,7 +83,7 @@ class MetropolisHasting(_core.MetropolisHasting):
         tuple[float, float]
             Estimated virial coefficient and its standard error.
         """
-        sign_t, over_t, sign_r, over_r = super().sample_virial_overlap(
+        sign_t, over_t, sign_r, over_r = super().sample_virial(
             virial_no, num_samples, warmup, seed
         )
         sign_t = np.asarray(sign_t)

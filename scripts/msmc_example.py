@@ -39,13 +39,13 @@ if __name__ == "__main__":
 
     msmc = MetropolisHasting(target_model=target, ref_model=ref)
 
-    b2, b2_err = msmc.sample_virial_overlap(
+    b2, b2_err = msmc.sample_virial(
         virial_no=2, num_samples=int(1e6), warmup=20000, seed=42
     )
-    b3, b3_err = msmc.sample_virial_overlap(
+    b3, b3_err = msmc.sample_virial(
         virial_no=3, num_samples=int(1e6), warmup=20000, seed=42
     )
-    b4, b4_err = msmc.sample_virial_overlap(
+    b4, b4_err = msmc.sample_virial(
         virial_no=4, num_samples=int(1e7), warmup=20000, seed=42
     )
 
