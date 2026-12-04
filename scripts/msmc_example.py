@@ -3,7 +3,7 @@ import argparse
 import numpy as np
 
 from msmc.mayer import LennardJones, HardSphere
-from msmc.mcmc import MetropolisHasting, Model
+from msmc.mcmc import MetropolisHastings, Model
 
 
 if __name__ == "__main__":
@@ -37,7 +37,7 @@ if __name__ == "__main__":
     target = Model(potential=lj, virial={})
     ref = Model(potential=hs, virial=b_ref)
 
-    msmc = MetropolisHasting(target_model=target, ref_model=ref)
+    msmc = MetropolisHastings(target_model=target, ref_model=ref)
 
     b2, b2_err = msmc.sample_virial(
         virial_no=2, num_samples=int(1e6), warmup=20000, seed=42

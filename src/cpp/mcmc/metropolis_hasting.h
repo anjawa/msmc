@@ -15,9 +15,9 @@ public:
     std::map<int, double> virial;
 };
 
-class MetropolisHasting {
+class MetropolisHastings {
 public:
-    MetropolisHasting(Model target_model, Model ref_model);
+    MetropolisHastings(Model target_model, Model ref_model);
 
     std::vector<std::vector<double>> sample_virial(int virial_no, std::int64_t num_samples,
                                                    std::int64_t warmup, int seed);

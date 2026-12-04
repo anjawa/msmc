@@ -123,13 +123,13 @@ ChainAverages run_chains(OverlapChain& chain_t, OverlapChain& chain_r, std::int6
 Model::Model(std::shared_ptr<PairPotential> potential, std::map<int, double> virial)
     : potential(potential), virial(virial) {}
 
-MetropolisHasting::MetropolisHasting(Model target_model, Model ref_model)
+MetropolisHastings::MetropolisHastings(Model target_model, Model ref_model)
     : target_model_(target_model), ref_model_(ref_model) {}
 
 
-std::vector<std::vector<double>> MetropolisHasting::sample_virial(int virial_no,
-                                                                  std::int64_t num_samples,
-                                                                  std::int64_t warmup, int seed) {
+std::vector<std::vector<double>> MetropolisHastings::sample_virial(int virial_no,
+                                                                   std::int64_t num_samples,
+                                                                   std::int64_t warmup, int seed) {
 
     // Aim for approx. 100 tuning windows during warmup (min 50, max 200 proposals per window).
     int tune_interval = static_cast<int>(std::clamp<std::int64_t>(warmup / 100, 50, 200));

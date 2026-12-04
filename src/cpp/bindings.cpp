@@ -39,10 +39,10 @@ NB_MODULE(_core, m) {
              "potential"_a, "virial"_a)
         .def_ro("virial", &Model::virial);
 
-    nb::class_<MetropolisHasting>(m, "MetropolisHasting")
+    nb::class_<MetropolisHastings>(m, "MetropolisHastings")
         .def(nb::init<Model, Model>(), "target_model"_a, "ref_model"_a)
         // Pure C++: release the GIL so that calls can run in parallel threads.
-        .def("sample_virial", &MetropolisHasting::sample_virial,
+        .def("sample_virial", &MetropolisHastings::sample_virial,
              "virial_no"_a, "num_samples"_a, "warmup"_a, "seed"_a,
              nb::call_guard<nb::gil_scoped_release>());
 }

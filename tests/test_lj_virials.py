@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from msmc.mayer import HardSphere, LennardJones
-from msmc.mcmc import MetropolisHasting, Model
+from msmc.mcmc import MetropolisHastings, Model
 
 SIGMA = 1.0
 B = 2.0 * np.pi / 3.0 * SIGMA**3
@@ -32,7 +32,7 @@ def msmc():
     hs = HardSphere(sigma=SIGMA)
     target = Model(potential=lj, virial={})
     ref = Model(potential=hs, virial=B_REF)
-    return MetropolisHasting(target_model=target, ref_model=ref)
+    return MetropolisHastings(target_model=target, ref_model=ref)
 
 
 @pytest.mark.parametrize(

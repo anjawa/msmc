@@ -35,7 +35,7 @@ def standard_error(x):
     return np.sqrt(c[0] * tau / m)
 
 
-class MetropolisHasting(_core.MetropolisHasting):
+class MetropolisHastings(_core.MetropolisHastings):
     """
     Mayer Sampling Monte Carlo (Singh & Kofke, 2004).
 
