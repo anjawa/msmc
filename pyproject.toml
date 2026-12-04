@@ -32,4 +32,4 @@ minimum-version = "build-system.requires"
 wheel.packages = ["src/msmc"]
 wheel.py-api = "cp312"
 build-dir = "build/{wheel_tag}"
-cmake.build-type = "Debug"
+cmake.build-type = "Release"
