@@ -1,6 +1,7 @@
 #include "metropolis_hasting.h"
 
 #include <cmath>
+#include <cstdint>
 #include <random>
 #include <vector>
 #include <algorithm>
@@ -95,10 +96,11 @@ struct ChainAverages {
 // (Benjamin, Schultz & Kofke 2007).
 // Runs both chains for n_steps and returns the four sample means:
 // <g_t/pi_T>, <g_OS/pi_T> (chain T) and <g_r/pi_R>, <g_OS/pi_R> (chain R).
-ChainAverages run_chains(OverlapChain& chain_t, OverlapChain& chain_r, int n_steps, double alpha) {
+ChainAverages run_chains(OverlapChain& chain_t, OverlapChain& chain_r, std::int64_t n_steps,
+                         double alpha) {
     double sum_sign_t = 0.0, sum_over_t = 0.0;
     double sum_sign_r = 0.0, sum_over_r = 0.0;
-    for (int n = 0; n < n_steps; n++) {
+    for (std::int64_t n = 0; n < n_steps; n++) {
         chain_t.step();
         double abs_t = std::abs(chain_t.gamma_own());
         double abs_r = std::abs(chain_t.gamma_other());
@@ -185,18 +187,19 @@ double MetropolisHasting::sample_virial(int virial_no, int num_samples, int warm
     return target_model_.virial.at(virial_no);
 }
 
-std::vector<std::vector<double>> MetropolisHasting::sample_virial_overlap(int virial_no, int num_samples,
-                                                                          int warmup, int seed) {
+std::vector<std::vector<double>> MetropolisHasting::sample_virial_overlap(int virial_no,
+                                                                          std::int64_t num_samples,
+                                                                          std::int64_t warmup, int seed) {
 
     // Aim for approx. 100 tuning windows during warmup (min 50, max 200 proposals per window).
-    int tune_interval = std::clamp(warmup / 100, 50, 200);
+    int tune_interval = static_cast<int>(std::clamp<std::int64_t>(warmup / 100, 50, 200));
 
     OverlapChain chain_t(target_model_.potential.get(), ref_model_.potential.get(), virial_no, seed,
                          tune_interval);
     OverlapChain chain_r(ref_model_.potential.get(), target_model_.potential.get(), virial_no, seed + 1,
                          tune_interval);
 
-    for (int n = 0; n < warmup; n++) {
+    for (std::int64_t n = 0; n < warmup; n++) {
         chain_t.step(true);
         chain_r.step(true);
     }
@@ -205,7 +208,7 @@ std::vector<std::vector<double>> MetropolisHasting::sample_virial_overlap(int vi
     // (Benjamin, Schultz & Kofke 2007): alpha = <g_OS/pi_R> / <g_OS/pi_T>.
     // alpha only needs to be roughly right, so the pre-runs are capped.
     double alpha = 1.0;
-    int n_pre = std::max(1, std::min(num_samples / 20, 50000));
+    std::int64_t n_pre = std::max<std::int64_t>(1, std::min<std::int64_t>(num_samples / 20, 50000));
     for (int it = 0; it < 2; it++) {
         ChainAverages avg = run_chains(chain_t, chain_r, n_pre, alpha);
         double alpha_new = avg.over_r / avg.over_t;
@@ -215,11 +218,11 @@ std::vector<std::vector<double>> MetropolisHasting::sample_virial_overlap(int vi
     }
 
     // batch means of the four averages
-    int batch_len = std::max(1, num_samples / 10000);
-    int n_batches = num_samples / batch_len;
+    std::int64_t batch_len = std::max<std::int64_t>(1, num_samples / 10000);
+    std::int64_t n_batches = num_samples / batch_len;
     std::vector<double> batch_sign_t(n_batches), batch_over_t(n_batches);
     std::vector<double> batch_sign_r(n_batches), batch_over_r(n_batches);
-    for (int b = 0; b < n_batches; b++) {
+    for (std::int64_t b = 0; b < n_batches; b++) {
         ChainAverages avg = run_chains(chain_t, chain_r, batch_len, alpha);
         batch_sign_t[b] = avg.sign_t;
         batch_over_t[b] = avg.over_t;
